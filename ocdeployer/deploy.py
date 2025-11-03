@@ -408,17 +408,17 @@ class DeployRunner(object):
         return merge_cfgs(base_cfg, base_env_cfg)
 
     def _get_service_set_cfg(self, service_set, dir_path):
+        """Load and merge service set configuration with environment-specific config"""
         cfg_path = os.path.join(dir_path, "_cfg.yml")
-
         if not os.path.isdir(dir_path) or not os.path.isfile(cfg_path):
-            raise ValueError(f"Unable to find config for service set at {cfg_path}")
+            raise ValueError(f"Unable to find config at {cfg_path}")
 
-        # Load _cfg.yml from service set
+        # Load _cfg.yml from service set dir
         set_cfg = load_cfg_file(cfg_path)
-        # Check if service set env files have '_cfg' defined
+        # Check if env files have service set specific '_cfg' defined
         set_env_cfg = {}
         if self.env_config_handler:
-            set_env_cfg = self.env_config_handler.get_service_set_env_cfg(dir_path, service_set)
+            set_env_cfg = self.env_config_handler.get_service_set_env_cfg(service_set)
         # Merge the values from the two _cfg definitions, with env settings taking precedence
         return merge_cfgs(set_cfg, set_env_cfg)
 
