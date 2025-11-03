@@ -35,13 +35,11 @@ def _dedupe_preserve_order(seq):
 
 
 class EnvConfigHandler:
-    def __init__(self, env_names, env_dir_name="env"):
-        env_path = os.path.join(os.getcwd(), env_dir_name)
-        self.base_env_path = get_dir(env_path, env_path, "environment")  # ensures path is valid dir
+    def __init__(self, env_names, env_dir_name='env'):
+        """TODO: Implement this function"""
+        self.env_names = env_names
         self.env_dir_name = env_dir_name
-        self.env_names = _dedupe_preserve_order(env_names)
-        if len(env_names) != len(self.env_names):
-            log.warning("Duplicate env names provided: %s", env_names)
+        self.base_env_path = get_dir(env_dir_name, env_dir_name, "environment", optional="True")
         self._last_service_set = None
         self._last_merged_vars = None
 
