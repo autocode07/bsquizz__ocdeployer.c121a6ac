@@ -246,26 +246,34 @@ class EnvConfigHandler:
         Returns:
             dict of variables/values to apply to this specific component
         """
-        if service_set == self._last_service_set:
-            merged_vars = self._last_merged_vars
-        else:
+        # Get merged vars (base + service set specific)
+        if self._last_service_set != service_set or self._last_merged_vars is None:
             merged_vars = self._merge_service_set_vars(service_set_dir, service_set)
-
-        # Combine data from multiple env files (if provided) together
-        merged_vars = self._merge_environments(merged_vars)
-
-        component_level_vars = merged_vars.get(service_set, {}).get(component, {})
-        service_set_level_vars = merged_vars.get(service_set, {}).get(GLOBAL, {})
-        global_vars = merged_vars.get(GLOBAL, {})
-
-        variables = copy.deepcopy(component_level_vars)
-        if "parameters" not in variables:
-            variables["parameters"] = {}
-
-        variables = object_merge(service_set_level_vars, variables)
-        variables = object_merge(global_vars, variables)
-
-        return variables
+        else:
+            merged_vars = self._last_merged_vars
+    
+        # Merge environments to get final vars per service set/component
+        final_vars = self._merge_environments(merged_vars)
+    
+        # Build component vars with precedence: global -> service_set global -> component specific
+        component_vars = {}
+    
+        # 1. Apply global variables (lowest precedence)
+        global_vars = final_vars.get(GLOBAL, {})
+        if isinstance(global_vars, dict):
+            component_vars.update(global_vars)
+    
+        # 2. Apply service set level global variables 
+        service_set_global_vars = final_vars.get(service_set, {}).get(GLOBAL, {})
+        if isinstance(service_set_global_vars, dict):
+            component_vars.update(service_set_global_vars)
+    
+        # 3. Apply component-specific variables (highest precedence)
+        component_specific_vars = final_vars.get(service_set, {}).get(component, {})
+        if isinstance(component_specific_vars, dict):
+            component_vars.update(component_specific_vars)
+    
+        return component_vars
 
 
 class LegacyEnvConfigHandler(EnvConfigHandler):
