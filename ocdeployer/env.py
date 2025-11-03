@@ -154,22 +154,6 @@ class EnvConfigHandler:
 
         return convert_to_regular_dict(data)
 
-    def _merge_env_cfgs(self, vars_per_env, service_set=None):
-        merged_cfg = {}
-        for env in self.env_names:
-            cfg = {}
-            if service_set:
-                # Look for a _cfg key under [env][service_set]['_cfg']
-                for key, data in vars_per_env.get(env, {}).items():
-                    if service_set and key == service_set:
-                        cfg = data.get(CFG, {})
-                        break
-            else:
-                # Look for a _cfg key under [env]['_cfg']
-                cfg = vars_per_env.get(env, {}).get(CFG, {})
-            merge_cfgs(cfg, merged_cfg)
-        return merged_cfg
-
     def get_base_env_cfg(self):
         """
         Returns data defined under the '_cfg' key in the base env files.
