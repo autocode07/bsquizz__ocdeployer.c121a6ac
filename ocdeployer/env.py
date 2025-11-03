@@ -291,4 +291,22 @@ class LegacyEnvConfigHandler(EnvConfigHandler):
         return data
 
     def _merge_service_set_vars(self, env_dir_path, service_set):
-        return self._base_vars
+        """TODO: Implement this function"""
+        # In legacy mode, we primarily work with the specified env files
+        # Try to get service set vars from the env_dir_path, but it may not exist
+        try:
+            data = self._get_service_set_vars(env_dir_path, service_set)
+        except:
+            # If service set env dir doesn't exist or can't be read, use empty data
+            data = {}
+    
+        # Merge with base vars, same as parent implementation
+        merged_vars = object_merge(copy.deepcopy(self._base_vars), data)
+        self._last_service_set = service_set
+        self._last_merged_vars = merged_vars
+
+        # Don't include the '_cfg' component in this data set, it's not used for this purpose.
+        if CFG in merged_vars:
+            del merged_vars[CFG]
+
+        return merged_vars
